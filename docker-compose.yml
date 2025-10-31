@@ -1,0 +1,27 @@
+version: "3.9"
+services: 
+  fastapi:
+    build:
+      context: ./fastapi_project
+    container_name: fastapi_app
+    ports:
+      - "8000:8000"  # Exposición al host
+    networks:
+      - mcpnet
+
+  mcp:
+    build:
+      context: ./mcp_server
+    container_name: mcp_server
+    ports:
+      - "8080:8080"   # MCP server expuesto al host
+    depends_on:
+      - fastapi
+    environment:
+      FASTAPI_URL: http://fastapi:8000  # comunicación interna entre contenedores
+    networks:
+      - mcpnet
+
+networks:
+  mcpnet:
+    driver: bridge
